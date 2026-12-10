@@ -18,27 +18,47 @@ Estudantes frequentemente travam antes de escrever a primeira pesquisa: não sab
 
 ## Como rodar
 
-> Placeholders — os comandos definitivos serão fechados na implementação.
+Pré-requisitos: Node.js 22+, npm e Docker com Compose.
 
 ```bash
-# 1. Subir o PostgreSQL local
-docker compose up -d db
-
-# 2. Instalar dependências
+# 1. Instalar dependências
 npm install
 
-# 3. Configurar variáveis de ambiente
+# 2. Configurar variáveis de ambiente
 cp .env.example .env
+# edite .env e gere AUTH_SECRET com: openssl rand -base64 32
 
-# 4. Aplicar migrations e popular dados de demonstração (opcional)
+# 3. Subir o PostgreSQL 16 (cria sciwrite e sciwrite_test)
+npm run db:up
+
+# 4. Aplicar migrations
 npm run db:migrate
+
+# 5. Popular dados de demonstração (opcional; exige SEED_DEMO_* no .env)
 npm run db:seed
 
-# 5. Iniciar o app
+# 6. Iniciar o app
 npm run dev
 ```
 
-App em `http://localhost:3000`.
+App em `http://localhost:3000`. Healthcheck do banco: `docker compose ps db` deve mostrar `healthy`.
+
+### Scripts
+
+| Script | O que faz |
+|---|---|
+| `npm run dev` | Sobe o Next.js em modo desenvolvimento |
+| `npm run build` | Gera o build de produção |
+| `npm run lint` | Roda o ESLint |
+| `npm run typecheck` | Roda o TypeScript sem emitir arquivos |
+| `npm test` | Roda Vitest (unidade + integração) |
+| `npm run db:up` / `db:down` | Sobe/derruba o PostgreSQL do Compose |
+| `npm run db:migrate` | Aplica migrations no banco de desenvolvimento |
+| `npm run db:migrate:test` | Aplica migrations em `sciwrite_test` |
+| `npm run db:seed` | Cria o usuário/artigo demo somente se `SEED_DEMO_*` estiver definido |
+| `npm run db:test:reset` | Recria o banco de teste do zero |
+
+Os testes de integração usam `TEST_DATABASE_URL` (`sciwrite_test`). O banco de teste é criado pelo script em `docker/init/` na primeira subida do volume.
 
 ## Regras de negócio (resumo)
 
