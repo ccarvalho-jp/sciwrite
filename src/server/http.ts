@@ -35,7 +35,13 @@ export function assertSameOrigin(request: Request): void {
   if (!source) return;
 
   try {
-    if (new URL(source).origin !== new URL(request.url).origin) {
+    const requestUrl = new URL(request.url);
+    const host = request.headers.get('host');
+    const protocol =
+      request.headers.get('x-forwarded-proto') ?? requestUrl.protocol.replace(':', '');
+    const expectedOrigin = host ? `${protocol}://${host}` : requestUrl.origin;
+
+    if (new URL(source).origin !== expectedOrigin) {
       throw new AppError('FORBIDDEN', 'Origem não permitida.', 403);
     }
   } catch (error) {
