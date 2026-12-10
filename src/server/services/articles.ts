@@ -79,7 +79,7 @@ function normalizeSections(sections: readonly Section[]): Section[] {
   }));
 }
 
-function buildSnapshot(
+export function buildArticleSnapshot(
   article: Pick<Article, 'type' | 'status'>,
   sections: readonly Section[],
   references: readonly Reference[],
@@ -232,7 +232,7 @@ export async function createArticle(
         articleId: article.id,
         versionNumber: 1,
         source: VersionSource.INITIAL,
-        snapshot: buildSnapshot(article, article.sections, article.references),
+        snapshot: buildArticleSnapshot(article, article.sections, article.references),
       },
     });
 
@@ -318,4 +318,42 @@ export async function assertArticleOwned(
   }
 
   return article;
+}
+export type CompleteArticleResult = {
+  article: ArticleSummary;
+  completion: CompletionResult;
+};
+
+export async function completeArticle(
+  userId: string,
+  articleId: string,
+): Promise<CompleteArticleResult> {
+  const detail = await detailFrom(prisma, userId, articleId);
+
+  if (!detail.completion.complete) {
+    throw new AppError(
+      'ARTICLE_INCOMPLETE',
+      'O artigo ainda não atende aos requisitos de conclusão.',
+      422,
+      {
+        issues: detail.completion.issues,
+        totals: detail.completion.totals,
+      },
+    );
+  }
+
+  const updated = await prisma.article.update({
+    where: { id: articleId },
+    data: { status: ArticleStatus.COMPLETED, completedAt: new Date() },
+  });
+
+  return {
+    article: {
+      ...detail.article,
+      status: updated.status,
+      completedAt: updated.completedAt,
+      updatedAt: updated.updatedAt,
+    },
+    completion: detail.completion,
+  };
 }
