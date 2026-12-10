@@ -118,10 +118,14 @@ describe('mock provider', () => {
 
 describe('provider Ollama', () => {
   it('envia exatamente o payload persistido', async () => {
-    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) => ({
-      ok: true,
-      json: async () => ({ response: 'saída do modelo' }),
-    }));
+    const fetchSpy = vi.fn(async (url: string, init: RequestInit) => {
+      expect(url).toContain('/api/generate');
+      expect(init.method).toBe('POST');
+      return {
+        ok: true,
+        json: async () => ({ response: 'saída do modelo' }),
+      };
+    });
     vi.stubGlobal('fetch', fetchSpy);
 
     const built = buildPrompt(baseInput);

@@ -6,8 +6,6 @@ import { prisma } from '@/server/db';
 import { AppError } from '@/server/errors';
 
 export const AI_DAILY_LIMIT = 20;
-const DEFAULT_RESERVE_TTL_MS = 75_000;
-
 export type QuotaState = {
   used: number;
   limit: number;
