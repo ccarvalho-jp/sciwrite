@@ -28,6 +28,9 @@ Atualizado em: 2026-12-10
 | 2026-12-10 | Auth.js v5 beta (`next-auth@5.0.0-beta.32`) + `bcryptjs` | Credentials com sessão JWT e route handler idiomático no App Router | Dependência beta; sem revogação central de sessão | v2 |
 | 2026-12-10 | Guard de `/app` em `(app)/app/layout.tsx`, sem middleware | Evita middleware consultando Prisma no edge; guard roda no server component | Toda rota nova precisa repetir o guard/rota protegida | M2 |
 | 2026-12-10 | Vitest aponta `DATABASE_URL`→`TEST_DATABASE_URL` e `BCRYPT_COST=4` | Integração roda no Postgres real `sciwrite_test` sem tocar o banco de dev; suíte rápida | Override existe só no processo de teste | M5 |
+| 2026-12-10 | `POST /api/articles` devolve o `ArticleDetail` na raiz (`article.id`, `sections`, `completion`) | Mantém o mesmo shape do GET e evita `article.article` | Resposta tem mais campos que o mínimo `{ article }` | M3 |
+| 2026-12-10 | Referência: URL só http(s), ano 1000–2100, título ≤300; cliente espelha os ranges | Alinha ao design e evita `javascript:` em link futuro | Mensagens de validação precisam ser mantidas em dois lugares | M5 |
+| 2026-12-10 | Testes de rota cobrem shape/CSRF/erros além dos testes de serviço | O bug `article.article` escapou dos testes de serviço e foi pego na revisão | Mais uma camada de teste para manter | M5 |
 
 ## Bloqueios ativos
 
@@ -43,6 +46,8 @@ Atualizado em: 2026-12-10
 - 2026-12-09 — Regras de contagem e de conclusão precisam ser definidas no servidor e testadas com o mesmo helper para evitar divergência entre UI e API.
 - 2026-12-10 — Testes de integração devem apontar `DATABASE_URL` para `sciwrite_test`; sem isso os serviços escrevem no banco de dev e os asserts de contagem falham de forma enganosa.
 - 2026-12-10 — `pkill -f <literal>` pode casar com o próprio shell que o executa; usar o truque do colchete (`[n]ext-server`) em scripts de limpeza.
+- 2026-12-10 — Revisão de código pegou `POST /api/articles` aninhando `article.article` e quebrando o fluxo criar→editar; testes de serviço não cobrem shape HTTP. Manter testes de rota para mutações e erros.
+- 2026-12-10 — Validação de UI e servidor precisa usar os mesmos ranges (ano 1000–2100, título 300, URL http(s) ≤2000) e enviar string vazia para limpar campos opcionais.
 
 ## Deferred ideas
 
@@ -65,7 +70,8 @@ Atualizado em: 2026-12-10
 ## Sessão atual
 
 **Última atividade:** 2026-12-10
-**Feature em progresso:** MVP — M1 (fundação) concluído; aguardando Gate M1 do Maestro.
-**Próxima ação:** Não iniciar M2 sem aprovação. Após aprovação, começar por T06 (helpers de domínio) e T07 (CRUD de artigos).
-**Evidências do M1:** T02 `031045e`, T03 `2b87f04`, T04 `39fcef4`, T05 `43b62d1`, hardening `3675c9b`; 19 testes verdes; smoke real register→login→logout com `/app` 307→200 e `/api/me` 401→200→401.
+**Feature em progresso:** MVP — M2 (artigos/editor/referências) concluído; aguardando Gate M2 do Maestro.
+**Próxima ação:** Não iniciar M3 sem aprovação. Após aprovação, começar por T12 (adapter de IA/prompts) e T13 (preview).
+**Evidências do M1:** T02 `031045e`, T03 `2b87f04`, T04 `39fcef4`, T05 `43b62d1`, hardening `3675c9b`; 19 testes verdes; smoke register→login→logout.
+**Evidências do M2:** T06 `d362f51`, T07 `e225405`, T08 `04d041b`, T10 `fd37089`, T09 `b87e4a1`, fix de revisão `2993712`, T11 `fc508e6`; 63 testes verdes em 11 arquivos; smoke HTTP criar→editar→3 referências ABNT com páginas SSR `/app`, `/app/articles/new` e `/app/articles/:id` em 200.
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`, `features/mvp/tasks.md`.

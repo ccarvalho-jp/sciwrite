@@ -2,7 +2,7 @@
 
 Assistente de escrita científica com IA para estudantes que precisam produzir o primeiro artigo ou resumo expandido e não sabem por onde começar.
 
-> **Status:** fundação (M1) implementada — scaffold Next.js, PostgreSQL/Prisma com migrations, seed explícito e autenticação por e-mail+senha. Próximos milestones em `.specs/project/ROADMAP.md`.
+> **Status:** fundação (M1) e artigos/editor/referências (M2) implementados — Next.js, PostgreSQL/Prisma, autenticação, CRUD de artigos com 7 seções, contagem no servidor, painel de conclusão e referências ABNT. Próximos milestones em `.specs/project/ROADMAP.md`.
 
 ## Problema
 
@@ -67,6 +67,14 @@ Os testes de integração usam `TEST_DATABASE_URL` (`sciwrite_test`). O banco de
 - `/app` é protegido: sem sessão, redireciona para `/login`; as APIs respondem 401.
 - O login usa sessão JWT de 30 dias. `AUTH_SECRET` é obrigatório (gere com `openssl rand -base64 32`).
 
+### Artigos, editor e referências
+
+- `/app` lista os artigos do usuário com tipo, status, palavras e data de atualização; há estado vazio e CTA de criação.
+- `/app/articles/new` cria um artigo `COMPLETE` ou `EXPANDED`, gera as 7 seções fixas e a versão 1 do snapshot.
+- `/app/articles/[id]` edita cada seção, mostra contador de palavras e o painel de conclusão; salvar em artigo concluído reabre como rascunho.
+- A aba **Referências** cria, edita e exclui livro/artigo/site, com validação por campo e lista ABNT ordenada.
+- APIs: `/api/articles`, `/api/articles/:id`, `/sections/:kind`, `/completion` e `/references`; toda operação é escopada por usuário (404 para terceiros) e mutações validam a origem.
+
 ### Testes
 
 ```bash
@@ -75,7 +83,7 @@ npm run db:migrate:test  # aplica as migrations em sciwrite_test
 npm test               # unidade + integração em Postgres real
 ```
 
-Cobertura atual do banco: constraints do design, normalização/hash de senha, registro (201/409/422) e contrato 401/200 de rota protegida.
+Cobertura atual: constraints do design, auth, contagem/limites/ABNT/conclusão, CRUD de artigos e referências, isolamento por usuário, reabertura de artigo concluído, rotas (401/403/404/422) e smoke HTTP do fluxo criar→editar→referenciar.
 
 ## Regras de negócio (resumo)
 

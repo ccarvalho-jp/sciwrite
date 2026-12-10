@@ -97,10 +97,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T02
 **Paralela:** S (pode rodar em paralelo com T04/T05)
 **Feito quando:**
-- [ ] Casos de contagem: vazio, pontuação, hífen, apóstrofo, acentos, números.
-- [ ] Limites 149/150/250/251 e 99/100, 49/50 cobertos.
-- [ ] ABNT livro/artigo/site e ordenação por sobrenome com fallback título.
-- [ ] Total inclui título + lista ABNT formatada.
+- [x] Casos de contagem: vazio, pontuação, hífen, apóstrofo, acentos, números.
+- [x] Limites 149/150/250/251 e 99/100, 49/50 cobertos.
+- [x] ABNT livro/artigo/site e ordenação por sobrenome com fallback título.
+- [x] Total inclui título + lista ABNT formatada.
 **Gate:** `npm test -- domain` → exit 0.
 **Rastreia:** R04, R05, R06, R11, R12.
 
@@ -112,10 +112,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T04, T05
 **Paralela:** N
 **Feito quando:**
-- [ ] Criar artigo gera 7 seções e versão 1.
-- [ ] Tipo inválido/alterado retorna 422.
-- [ ] Usuário B recebe 404 para artigo de A em todas as operações.
-- [ ] Exclusão remove dados relacionados.
+- [x] Criar artigo gera 7 seções e versão 1.
+- [x] Tipo inválido/alterado retorna 422.
+- [x] Usuário B recebe 404 para artigo de A em todas as operações.
+- [x] Exclusão remove dados relacionados.
 **Gate:** `npm test -- articles` → exit 0.
 **Rastreia:** R02, R03, R10, R14.
 
@@ -125,10 +125,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T07, T06
 **Paralela:** N
 **Feito quando:**
-- [ ] Só os 7 `kind` são aceitos; seção de outro artigo retorna 404.
-- [ ] Conteúdo acima de 20.000 chars retorna 422.
-- [ ] Salvar em artigo concluído volta para `DRAFT` e limpa `completedAt`.
-- [ ] `completion` retorna issues e totais corretos.
+- [x] Só os 7 `kind` são aceitos; seção de outro artigo retorna 404.
+- [x] Conteúdo acima de 20.000 chars retorna 422.
+- [x] Salvar em artigo concluído volta para `DRAFT` e limpa `completedAt`.
+- [x] `completion` retorna issues e totais corretos.
 **Gate:** `npm test -- sections` → exit 0.
 **Rastreia:** R04, R05, R12.
 
@@ -138,10 +138,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T07, T08
 **Paralela:** N
 **Feito quando:**
-- [ ] Lista mostra título, tipo, status e atualizado em.
-- [ ] Criar artigo navega para o editor com as 7 seções.
-- [ ] Editor salva seção e exibe contador/estado de salvamento.
-- [ ] Estado vazio e erro de rede visíveis.
+- [x] Lista mostra título, tipo, status e atualizado em.
+- [x] Criar artigo navega para o editor com as 7 seções.
+- [x] Editor salva seção e exibe contador/estado de salvamento.
+- [x] Estado vazio e erro de rede visíveis.
 **Gate:** `npm run build` → exit 0; smoke manual criar/editar.
 **Rastreia:** R14, R15, R19.
 
@@ -151,9 +151,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T07, T06
 **Paralela:** S (paralelo com T08/T09)
 **Feito quando:**
-- [ ] Referência sem campo obrigatório retorna 422.
-- [ ] URL inválida retorna 422 quando informada.
-- [ ] Lista sai ordenada e formatada; mutação reabre artigo concluído.
+- [x] Referência sem campo obrigatório retorna 422.
+- [x] URL inválida retorna 422 quando informada.
+- [x] Lista sai ordenada e formatada; mutação reabre artigo concluído.
 **Gate:** `npm test -- references` → exit 0.
 **Rastreia:** R11, R12.
 
@@ -163,9 +163,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T10, T09
 **Paralela:** S (paralelo com T12)
 **Feito quando:**
-- [ ] Criar/editar/excluir referência reflete na lista ordenada.
-- [ ] Erros de validação aparecem por campo.
-- [ ] Layout responsivo (cards no mobile).
+- [x] Criar/editar/excluir referência reflete na lista ordenada.
+- [x] Erros de validação aparecem por campo.
+- [x] Layout responsivo (cards no mobile).
 **Gate:** `npm run build` → exit 0; smoke manual dos 3 tipos.
 **Rastreia:** R11, R19.
 
