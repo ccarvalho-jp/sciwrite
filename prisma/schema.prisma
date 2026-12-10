@@ -6,3 +6,173 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum ArticleType {
+  COMPLETE
+  EXPANDED
+}
+
+enum ArticleStatus {
+  DRAFT
+  COMPLETED
+}
+
+enum SectionKind {
+  TITLE
+  ABSTRACT
+  INTRODUCTION
+  METHODOLOGY
+  RESULTS
+  CONCLUSION
+  REFERENCES
+}
+
+enum VersionSource {
+  INITIAL
+  SUGGESTION_ACCEPT
+  REVERT
+}
+
+enum SuggestionAction {
+  STRUCTURE
+  IMPROVE
+  GENERATE_ABSTRACT
+}
+
+enum SuggestionStatus {
+  PREVIEWED
+  GENERATING
+  PENDING
+  ACCEPTED
+  EDITED
+  REJECTED
+  FAILED
+  EXPIRED
+}
+
+enum ReferenceType {
+  BOOK
+  ARTICLE
+  WEBSITE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  articles    Article[]
+  suggestions AISuggestion[]
+  aiUsage     AiUsage[]
+}
+
+model Article {
+  id          String        @id @default(cuid())
+  userId      String
+  type        ArticleType
+  status      ArticleStatus @default(DRAFT)
+  completedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sections    Section[]
+  versions    ArticleVersion[]
+  suggestions AISuggestion[]
+  references  Reference[]
+
+  @@index([userId, updatedAt])
+  @@index([userId, status])
+}
+
+model Section {
+  id        String      @id @default(cuid())
+  articleId String
+  kind      SectionKind
+  content   String      @default("") @db.Text
+  wordCount Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  article     Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  suggestions AISuggestion[]
+
+  @@unique([articleId, kind])
+}
+
+model ArticleVersion {
+  id                    String        @id @default(cuid())
+  articleId             String
+  versionNumber         Int
+  snapshot              Json
+  source                VersionSource
+  sourceSuggestionId    String?
+  revertedFromVersionId String?
+  createdAt             DateTime      @default(now())
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, versionNumber])
+  @@index([articleId, createdAt])
+}
+
+model AISuggestion {
+  id               String           @id @default(cuid())
+  userId           String
+  articleId        String
+  sectionId        String
+  action           SuggestionAction
+  status           SuggestionStatus @default(PREVIEWED)
+  model            String
+  payload          String           @db.Text
+  payloadHash      String
+  outputText       String?          @db.Text
+  errorCode        String?
+  expiresAt        DateTime
+  appliedVersionId String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  resolvedAt       DateTime?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, status])
+  @@index([userId, createdAt])
+}
+
+model Reference {
+  id        String        @id @default(cuid())
+  articleId String
+  type      ReferenceType
+  author    String
+  year      Int
+  title     String
+  publisher String?
+  url       String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+}
+
+model AiUsage {
+  id            String    @id @default(cuid())
+  userId        String
+  usageDate     DateTime  @db.Date
+  used          Int       @default(0)
+  reserved      Int       @default(0)
+  reservedUntil DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, usageDate])
+}
