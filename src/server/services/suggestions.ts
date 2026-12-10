@@ -1,14 +1,16 @@
 import 'server-only';
 
-import { Prisma, type AISuggestion, type SectionKind } from '@prisma/client';
+import { Prisma, VersionSource, type AISuggestion, type SectionKind, type ArticleVersion } from '@prisma/client';
 
 import { createAiProvider } from '@/server/ai';
 import type { AiProvider } from '@/server/ai/provider';
 import { buildPrompt } from '@/server/ai/prompts';
+import { countWords } from '@/lib/format/word-count';
 import type { AiPreviewInput } from '@/lib/validation/ai';
 import { prisma } from '@/server/db';
 import { AppError } from '@/server/errors';
 
+import { createVersion } from './versions';
 import {
   commitQuota,
   getQuota,
@@ -213,4 +215,107 @@ export async function generateSuggestion(
     await releaseQuota(userId, usageDate);
     throw error;
   }
+}
+
+export type AcceptResult = {
+  suggestion: AISuggestion;
+  version: ArticleVersion;
+};
+
+export async function acceptSuggestion(
+  userId: string,
+  articleId: string,
+  suggestionId: string,
+  editedText?: string,
+): Promise<AcceptResult> {
+  if (editedText !== undefined && editedText.trim() === '') {
+    throw new AppError('VALIDATION_ERROR', 'O texto editado não pode ficar vazio.', 422);
+  }
+  if (editedText !== undefined && editedText.length > 20_000) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'O texto deve ter no máximo 20.000 caracteres.',
+      422,
+    );
+  }
+
+  return prisma.$transaction(async (transaction) => {
+    const suggestion = await transaction.aISuggestion.findFirst({
+      where: { id: suggestionId, articleId, userId },
+    });
+
+    if (!suggestion) {
+      throw new AppError('NOT_FOUND', 'Sugestão não encontrada.', 404);
+    }
+
+    if (suggestion.status !== 'PENDING') {
+      throw new AppError(
+        'CONFLICT',
+        'Somente sugestões pendentes podem ser aceitas.',
+        409,
+      );
+    }
+
+    const text = editedText ?? suggestion.outputText;
+    if (!text || text.trim() === '') {
+      throw new AppError('VALIDATION_ERROR', 'A sugestão não contém texto.', 422);
+    }
+
+    await transaction.section.update({
+      where: { id: suggestion.sectionId },
+      data: { content: text, wordCount: countWords(text) },
+    });
+
+    await transaction.article.update({
+      where: { id: articleId },
+      data: { status: 'DRAFT', completedAt: null },
+    });
+
+    const version = await createVersion(
+      transaction,
+      articleId,
+      VersionSource.SUGGESTION_ACCEPT,
+      { sourceSuggestionId: suggestion.id },
+    );
+
+    const updated = await transaction.aISuggestion.update({
+      where: { id: suggestion.id },
+      data: {
+        status: editedText !== undefined ? 'EDITED' : 'ACCEPTED',
+        appliedVersionId: version.id,
+        resolvedAt: new Date(),
+      },
+    });
+
+    return { suggestion: updated, version };
+  });
+}
+
+export async function rejectSuggestion(
+  userId: string,
+  articleId: string,
+  suggestionId: string,
+): Promise<AISuggestion> {
+  return prisma.$transaction(async (transaction) => {
+    const suggestion = await transaction.aISuggestion.findFirst({
+      where: { id: suggestionId, articleId, userId },
+    });
+
+    if (!suggestion) {
+      throw new AppError('NOT_FOUND', 'Sugestão não encontrada.', 404);
+    }
+
+    if (suggestion.status !== 'PREVIEWED' && suggestion.status !== 'PENDING') {
+      throw new AppError(
+        'CONFLICT',
+        'Esta sugestão não pode mais ser rejeitada.',
+        409,
+      );
+    }
+
+    return transaction.aISuggestion.update({
+      where: { id: suggestion.id },
+      data: { status: 'REJECTED', resolvedAt: new Date() },
+    });
+  });
 }
