@@ -39,12 +39,23 @@ export type ArticleSummary = {
   updatedAt: Date;
 };
 
+export type ActiveSuggestion = {
+  id: string;
+  sectionId: string;
+  action: string;
+  status: string;
+  model: string;
+  outputText: string | null;
+  expiresAt: Date;
+  createdAt: Date;
+};
+
 export type ArticleDetail = {
   article: ArticleSummary;
   sections: Section[];
   references: Reference[];
   completion: CompletionResult;
-  activeSuggestions: never[];
+  activeSuggestions: ActiveSuggestion[];
 };
 
 type ArticleWithContent = Article & { sections: Section[]; references: Reference[] };
@@ -144,6 +155,23 @@ async function detailFrom(
   const sections = normalizeSections(article.sections);
   const references = article.references;
   const completion = computeCompletion(article, sections, references);
+  const activeSuggestions = await client.aISuggestion.findMany({
+    where: {
+      articleId,
+      status: { in: ['PREVIEWED', 'GENERATING', 'PENDING'] },
+    },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      sectionId: true,
+      action: true,
+      status: true,
+      model: true,
+      outputText: true,
+      expiresAt: true,
+      createdAt: true,
+    },
+  });
 
   return {
     article: {
@@ -158,7 +186,7 @@ async function detailFrom(
     sections,
     references,
     completion,
-    activeSuggestions: [],
+    activeSuggestions,
   };
 }
 
