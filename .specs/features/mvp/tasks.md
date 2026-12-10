@@ -46,9 +46,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T01
 **Paralela:** N
 **Feito quando:**
-- [ ] `npm run dev` sobe a página inicial.
-- [ ] `npm run lint`, `npm run typecheck` e `npm run build` passam.
-- [ ] Vitest roda um teste smoke.
+- [x] `npm run dev` sobe a página inicial.
+- [x] `npm run lint`, `npm run typecheck` e `npm run build` passam.
+- [x] Vitest roda um teste smoke.
 **Gate:** `npm run lint && npm run typecheck && npm run build && npm test` → exit 0.
 **Rastreia:** R20.
 
@@ -58,10 +58,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T02
 **Paralela:** N
 **Feito quando:**
-- [ ] `docker compose up -d db` sobe com healthcheck `healthy`.
-- [ ] Bancos `sciwrite` e `sciwrite_test` existem.
-- [ ] `.env.example` documenta `DATABASE_URL`, `TEST_DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS`, `AI_MOCK`, `AI_DAILY_LIMIT`.
-- [ ] Scripts `db:up`, `db:down`, `db:migrate`, `db:migrate:test`, `db:seed`, `db:test:reset` existem.
+- [x] `docker compose up -d db` sobe com healthcheck `healthy`.
+- [x] Bancos `sciwrite` e `sciwrite_test` existem.
+- [x] `.env.example` documenta `DATABASE_URL`, `TEST_DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS`, `AI_MOCK`, `AI_DAILY_LIMIT`.
+- [x] Scripts `db:up`, `db:down`, `db:migrate`, `db:migrate:test`, `db:seed`, `db:test:reset` existem.
 **Gate:** `docker compose up -d db && docker compose ps db` → healthy; `psql "$DATABASE_URL" -c 'select 1'` → 1.
 **Rastreia:** R18, R17.
 
@@ -71,9 +71,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T03
 **Paralela:** N
 **Feito quando:**
-- [ ] `prisma validate` e `migrate dev` passam.
-- [ ] Constraints: `UNIQUE(articleId, kind)`, `UNIQUE(articleId, versionNumber)`, `UNIQUE(userId, usageDate)`, `UNIQUE(email)`.
-- [ ] Seed cria usuário/artigo demo somente com `SEED_DEMO_*`/`npm run db:seed`; sem senha fixa no código.
+- [x] `prisma validate` e `migrate dev` passam.
+- [x] Constraints: `UNIQUE(articleId, kind)`, `UNIQUE(articleId, versionNumber)`, `UNIQUE(userId, usageDate)`, `UNIQUE(email)`.
+- [x] Seed cria usuário/artigo demo somente com `SEED_DEMO_*`/`npm run db:seed`; sem senha fixa no código.
 **Gate:** `npx prisma validate && npx prisma migrate dev --name init && npm run db:seed` → exit 0.
 **Rastreia:** R03, R09, R10, R11, R16.
 
@@ -83,11 +83,11 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T04
 **Paralela:** N
 **Feito quando:**
-- [ ] Registro valida nome/e-mail/senha, normaliza e-mail e rejeita duplicado com 409.
-- [ ] Login válido cria sessão; inválido retorna erro genérico.
-- [ ] `/app` redireciona para `/login` sem sessão; APIs retornam 401.
-- [ ] Logout funciona.
-- [ ] Testes de auth/registro passam.
+- [x] Registro valida nome/e-mail/senha, normaliza e-mail e rejeita duplicado com 409.
+- [x] Login válido cria sessão; inválido retorna erro genérico.
+- [x] `/app` redireciona para `/login` sem sessão; APIs retornam 401.
+- [x] Logout funciona.
+- [x] Testes de auth/registro passam.
 **Gate:** `npm test -- auth` → exit 0; teste manual register→login→logout.
 **Rastreia:** R01, R02.
 

@@ -1,6 +1,6 @@
 # STATE — SciWrite
 
-Atualizado em: 2026-12-09
+Atualizado em: 2026-12-10
 
 ## Decisões técnicas
 
@@ -24,6 +24,10 @@ Atualizado em: 2026-12-09
 | 2026-12-09 | Sem streaming de IA; timeout configurável (60s padrão) | Simplifica UI, cota e tratamento de erro | Usuário espera resposta completa | v2 |
 | 2026-12-09 | Testes de integração com Postgres real `sciwrite_test` | Captura comportamento de transação/constraint que mock não captura | Exige Docker no ambiente de teste | M5 |
 | 2026-12-09 | Deploy adiado; entrega local + README | Decisão do Maestro em 2026-12-09 | Sem link público no portfólio por enquanto | v2 |
+| 2026-12-10 | Prisma 6.19.3 (versão fixada) + `prisma.config.ts` | API estável com `@prisma/client` clássico (sem driver adapter); seed via config, sem `package.json#prisma` | Não usa o Prisma 7; migrar depois exige adapter | v2 |
+| 2026-12-10 | Auth.js v5 beta (`next-auth@5.0.0-beta.32`) + `bcryptjs` | Credentials com sessão JWT e route handler idiomático no App Router | Dependência beta; sem revogação central de sessão | v2 |
+| 2026-12-10 | Guard de `/app` em `(app)/app/layout.tsx`, sem middleware | Evita middleware consultando Prisma no edge; guard roda no server component | Toda rota nova precisa repetir o guard/rota protegida | M2 |
+| 2026-12-10 | Vitest aponta `DATABASE_URL`→`TEST_DATABASE_URL` e `BCRYPT_COST=4` | Integração roda no Postgres real `sciwrite_test` sem tocar o banco de dev; suíte rápida | Override existe só no processo de teste | M5 |
 
 ## Bloqueios ativos
 
@@ -31,12 +35,14 @@ Atualizado em: 2026-12-09
 |---|---|---|---|---|
 | B01 | Aprovação do Gate 1 pelo Maestro | Impede iniciar M1 | Maestro | Fechado — aprovado em 2026-12-10 |
 | B02 | Ollama real disponível na máquina para smoke test | Sem ele, validação fica só no mock | João Pedro | Aberto (não bloqueia spec) |
-| B03 | Crédito do provider do agente SciWrite esgotado (`Insufficient Balance`) | Impede iniciar M1 via agente | João Pedro | Aberto |
+| B03 | Crédito do provider do agente SciWrite esgotado (`Insufficient Balance`) | Impediu iniciar M1 via agente | João Pedro | Fechado — M1 executado em 2026-12-10 |
 
 ## Lições aprendidas
 
 - 2026-12-09 — `maestri ask` retorna apenas a última tela do terminal; para drafts longos, pedir resposta curta ou escrever em arquivo próprio. Nesta sessão, as notas úteis de Infra/Back/Front foram parciais; o design foi centralizado pelo SciWrite.
 - 2026-12-09 — Regras de contagem e de conclusão precisam ser definidas no servidor e testadas com o mesmo helper para evitar divergência entre UI e API.
+- 2026-12-10 — Testes de integração devem apontar `DATABASE_URL` para `sciwrite_test`; sem isso os serviços escrevem no banco de dev e os asserts de contagem falham de forma enganosa.
+- 2026-12-10 — `pkill -f <literal>` pode casar com o próprio shell que o executa; usar o truque do colchete (`[n]ext-server`) em scripts de limpeza.
 
 ## Deferred ideas
 
@@ -58,7 +64,8 @@ Atualizado em: 2026-12-09
 
 ## Sessão atual
 
-**Última atividade:** 2026-12-09
-**Feature em progresso:** MVP — Gate 1 (spec)
-**Próxima ação:** Gate 1 aprovado; iniciar M1/T02 (scaffold) e T03 (Docker/Postgres) quando o bloqueio B03 (crédito do provider) for resolvido.
+**Última atividade:** 2026-12-10
+**Feature em progresso:** MVP — M1 (fundação) concluído; aguardando Gate M1 do Maestro.
+**Próxima ação:** Não iniciar M2 sem aprovação. Após aprovação, começar por T06 (helpers de domínio) e T07 (CRUD de artigos).
+**Evidências do M1:** T02 `031045e`, T03 `2b87f04`, T04 `39fcef4`, T05 `43b62d1`, hardening `3675c9b`; 19 testes verdes; smoke real register→login→logout com `/app` 307→200 e `/api/me` 401→200→401.
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`, `features/mvp/tasks.md`.

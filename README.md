@@ -2,7 +2,7 @@
 
 Assistente de escrita científica com IA para estudantes que precisam produzir o primeiro artigo ou resumo expandido e não sabem por onde começar.
 
-> **Status:** especificação concluída (Gate 1). A implementação ainda não foi iniciada.
+> **Status:** fundação (M1) implementada — scaffold Next.js, PostgreSQL/Prisma com migrations, seed explícito e autenticação por e-mail+senha. Próximos milestones em `.specs/project/ROADMAP.md`.
 
 ## Problema
 
@@ -58,7 +58,24 @@ App em `http://localhost:3000`. Healthcheck do banco: `docker compose ps db` dev
 | `npm run db:seed` | Cria o usuário/artigo demo somente se `SEED_DEMO_*` estiver definido |
 | `npm run db:test:reset` | Recria o banco de teste do zero |
 
-Os testes de integração usam `TEST_DATABASE_URL` (`sciwrite_test`). O banco de teste é criado pelo script em `docker/init/` na primeira subida do volume.
+Os testes de integração usam `TEST_DATABASE_URL` (`sciwrite_test`). O banco de teste é criado pelo script em `docker/init/` na primeira subida do volume, e o Vitest aponta `DATABASE_URL` para ele durante a suíte (o custo do bcrypt também cai só nos testes).
+
+### Autenticação
+
+- `/register` cria a conta (nome, e-mail e senha de 8–72 caracteres). O e-mail é normalizado e duplicatas retornam 409.
+- `/login` autentica com Credentials; erro de credencial é sempre genérico.
+- `/app` é protegido: sem sessão, redireciona para `/login`; as APIs respondem 401.
+- O login usa sessão JWT de 30 dias. `AUTH_SECRET` é obrigatório (gere com `openssl rand -base64 32`).
+
+### Testes
+
+```bash
+npm run db:up          # uma vez
+npm run db:migrate:test  # aplica as migrations em sciwrite_test
+npm test               # unidade + integração em Postgres real
+```
+
+Cobertura atual do banco: constraints do design, normalização/hash de senha, registro (201/409/422) e contrato 401/200 de rota protegida.
 
 ## Regras de negócio (resumo)
 

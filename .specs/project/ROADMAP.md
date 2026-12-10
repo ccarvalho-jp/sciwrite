@@ -1,6 +1,6 @@
 # ROADMAP — SciWrite
 
-Atualizado em: 2026-12-09
+Atualizado em: 2026-12-10
 
 ## Estratégia
 
@@ -11,7 +11,7 @@ Construir o MVP em camadas verificáveis: fundação (infra/auth/dados) → dom�
 | ID | Milestone | Escopo | Critério de saída | Status |
 |---|---|---|---|---|
 | M0 | Especificação | PROJECT, ROADMAP, STATE, spec, design, tasks | Gate 1 revisado pelo Maestro | Concluído — aprovado em 2026-12-10 |
-| M1 | Fundação | Scaffold Next.js/TS/Tailwind, Docker Compose Postgres 16, Prisma, Auth.js, registrar/login, seed demo, CI inicial | App sobe, migration aplica, auth funciona, testes de domínio base passam | Pendente |
+| M1 | Fundação | Scaffold Next.js/TS/Tailwind, Docker Compose Postgres 16, Prisma, Auth.js, registrar/login, seed demo, CI inicial | App sobe, migration aplica, auth funciona, testes de domínio base passam | Concluído — gate em 2026-12-10 (T02–T05; CI fica no M5) |
 | M2 | Artigos e editor | CRUD de artigos, 7 seções, editor, contadores, referências ABNT | Criar/editar artigo com 7 seções; referências formatadas e ordenadas | Pendente |
 | M3 | IA, cota e versões | Adapter Ollama/mock, preview de payload, sugestões, cota 20/dia, snapshots/revert | Fluxo de sugestão completo; cota concorrente segura; versões append-only | Pendente |
 | M4 | Conclusão e PDF | Regra de conclusão por tipo, checklist, exportação PDF server-side | Artigo completo/expandido conclui só com limites; PDF gerado só de concluído | Pendente |
