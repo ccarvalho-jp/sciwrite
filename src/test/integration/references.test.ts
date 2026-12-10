@@ -90,6 +90,29 @@ describe('referências', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422 });
   });
 
+  it('rejeita ano fora de 1000–2100 e título acima de 300', async () => {
+    const user = await createUser();
+    const article = await createArticle(user.id, { type: 'EXPANDED', title: 'Artigo' });
+
+    await expect(
+      createReference(user.id, article.article.id, {
+        type: 'BOOK',
+        author: 'SILVA, João',
+        year: 9999,
+        title: 'Livro',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422 });
+
+    await expect(
+      createReference(user.id, article.article.id, {
+        type: 'BOOK',
+        author: 'SILVA, João',
+        year: 2024,
+        title: 'a'.repeat(301),
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422 });
+  });
+
   it('aceita URL vazia como ausente', async () => {
     const user = await createUser();
     const article = await createArticle(user.id, { type: 'EXPANDED', title: 'Artigo' });

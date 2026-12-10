@@ -56,9 +56,14 @@ export function computeCompletion(
 
   const issues: CompletionIssue[] = [];
 
-  const titleWords = countWords(byKind.get('TITLE')?.content ?? '');
-  if (titleWords === 0) {
-    issues.push({ code: 'TITLE_EMPTY', section: 'TITLE', current: 0, required: 1 });
+  const titleContent = byKind.get('TITLE')?.content ?? '';
+  if (titleContent.trim() === '') {
+    issues.push({
+      code: 'TITLE_EMPTY',
+      section: 'TITLE',
+      current: countWords(titleContent),
+      required: 1,
+    });
   }
 
   const abstractWords = countWords(byKind.get('ABSTRACT')?.content ?? '');

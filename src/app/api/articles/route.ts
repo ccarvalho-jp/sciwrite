@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       throw validationError(parsed.error.issues[0]?.message);
     }
 
-    const article = await createArticle(user.id, parsed.data);
-    return NextResponse.json({ article }, { status: 201 });
+    const detail = await createArticle(user.id, parsed.data);
+    return NextResponse.json(detail, { status: 201 });
   });
 }

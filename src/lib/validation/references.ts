@@ -9,15 +9,20 @@ const optionalText = (max: number, message: string) =>
     z.string().trim().max(max, message).optional(),
   );
 
-const optionalUrl = z.preprocess(
-  emptyToUndefined,
-  z
-    .string()
-    .trim()
-    .max(2_000, 'A URL deve ter no máximo 2.000 caracteres.')
-    .url('Informe uma URL válida.')
-    .optional(),
-);
+const httpUrl = z
+  .string()
+  .trim()
+  .max(2_000, 'A URL deve ter no máximo 2.000 caracteres.')
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Informe uma URL http(s) válida.');
+
+const optionalUrl = z.preprocess(emptyToUndefined, httpUrl.optional());
 
 const requiredFields = {
   type: z.enum(['BOOK', 'ARTICLE', 'WEBSITE'], { message: 'Tipo de referência inválido.' }),
@@ -27,22 +32,24 @@ const requiredFields = {
     .min(1, 'Informe o autor.')
     .max(200, 'O autor deve ter no máximo 200 caracteres.'),
   year: z
-    .number({ message: 'Informe um ano válido.' })
-    .int('Informe um ano válido.')
-    .min(1, 'Informe um ano válido.')
-    .max(9999, 'Informe um ano válido.'),
+    .number({ message: 'Informe um ano entre 1000 e 2100.' })
+    .int('Informe um ano entre 1000 e 2100.')
+    .min(1000, 'Informe um ano entre 1000 e 2100.')
+    .max(2100, 'Informe um ano entre 1000 e 2100.'),
   title: z
     .string()
     .trim()
     .min(1, 'Informe o título.')
-    .max(2_000, 'O título deve ter no máximo 2.000 caracteres.'),
+    .max(300, 'O título deve ter no máximo 300 caracteres.'),
 };
 
-export const referenceSchema = z.object({
-  ...requiredFields,
-  publisher: optionalText(200, 'A editora/veículo deve ter no máximo 200 caracteres.'),
-  url: optionalUrl,
-});
+export const referenceSchema = z
+  .object({
+    ...requiredFields,
+    publisher: optionalText(200, 'A editora/veículo deve ter no máximo 200 caracteres.'),
+    url: optionalUrl,
+  })
+  .strict();
 
 const clearableText = (max: number, message: string) =>
   z.preprocess(
@@ -52,13 +59,7 @@ const clearableText = (max: number, message: string) =>
 
 const clearableUrl = z.preprocess(
   (value) => (value === '' || value === null ? null : value),
-  z
-    .string()
-    .trim()
-    .max(2_000, 'A URL deve ter no máximo 2.000 caracteres.')
-    .url('Informe uma URL válida.')
-    .nullable()
-    .optional(),
+  httpUrl.nullable().optional(),
 );
 
 export const referencePatchSchema = z

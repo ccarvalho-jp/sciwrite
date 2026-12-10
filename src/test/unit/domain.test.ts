@@ -256,6 +256,16 @@ describe('computeCompletion', () => {
     );
   });
 
+  it('considera título não vazio após trim, mesmo sem palavras', () => {
+    const completion = computeCompletion(
+      { type: 'COMPLETE' },
+      makeSections({ TITLE: '!!!', INTRODUCTION: words(344) }),
+      [REFERENCE],
+    );
+
+    expect(completion.issues.some((issue) => issue.code === 'TITLE_EMPTY')).toBe(false);
+  });
+
   it('ignora o corpo da seção REFERENCES no total', () => {
     const withBody = computeCompletion(
       { type: 'COMPLETE' },

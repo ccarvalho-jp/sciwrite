@@ -2,13 +2,12 @@ import 'server-only';
 
 import { ArticleStatus, type Section } from '@prisma/client';
 
+import { MAX_SECTION_LENGTH } from '@/lib/domain/sections';
 import { countWords } from '@/lib/format/word-count';
 import { prisma } from '@/server/db';
 import { AppError } from '@/server/errors';
 
 import { getArticle, type ArticleDetail, type SectionKind } from './articles';
-
-const MAX_SECTION_LENGTH = 20_000;
 
 export type SectionUpdateResult = {
   section: Section;
