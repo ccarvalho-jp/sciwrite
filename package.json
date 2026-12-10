@@ -16,7 +16,8 @@
     "db:migrate:test": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:test:reset": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate reset --force --skip-seed",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "ai:smoke": "tsx scripts/ai-smoke.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

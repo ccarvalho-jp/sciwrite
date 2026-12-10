@@ -120,6 +120,7 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
     model: input.model,
     prompt,
     stream: false,
+    think: false,
     options: OUTPUT_OPTIONS,
   });
 

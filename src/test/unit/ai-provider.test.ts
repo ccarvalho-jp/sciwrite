@@ -37,11 +37,13 @@ describe('prompts de IA', () => {
       model: string;
       prompt: string;
       stream: boolean;
+      think: boolean;
       options: { temperature: number; top_p: number; num_predict: number };
     };
 
     expect(payload.model).toBe('qwen3.5:4b');
     expect(payload.stream).toBe(false);
+    expect(payload.think).toBe(false);
     expect(payload.prompt).toBe(built.prompt);
     expect(payload.options).toEqual({ temperature: 0.3, top_p: 0.9, num_predict: 1200 });
     expect(built.payloadHash).toBe(createHash('sha256').update(built.payload).digest('hex'));
