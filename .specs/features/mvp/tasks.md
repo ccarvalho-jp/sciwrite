@@ -177,10 +177,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T02 (env), T06 (word count)
 **Paralela:** S (paralelo com T10/T11)
 **Feito quando:**
-- [ ] `AI_MOCK=true` não faz rede e retorna saída determinística.
-- [ ] Timeout mapeia `AI_TIMEOUT`; conexão recusada mapeia `AI_UNAVAILABLE`.
-- [ ] Prompts têm delimitadores e instrução de não inventar fatos.
-- [ ] Truncamento de `GENERATE_ABSTRACT` é determinístico e testado.
+- [x] `AI_MOCK=true` não faz rede e retorna saída determinística.
+- [x] Timeout mapeia `AI_TIMEOUT`; conexão recusada mapeia `AI_UNAVAILABLE`.
+- [x] Prompts têm delimitadores e instrução de não inventar fatos.
+- [x] Truncamento de `GENERATE_ABSTRACT` é determinístico e testado.
 **Gate:** `AI_MOCK=true npm test -- ai-provider` → exit 0; smoke real opcional `npm run ai:smoke`.
 **Rastreia:** R06, R07, R08.
 
@@ -190,10 +190,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T12, T07
 **Paralela:** N
 **Feito quando:**
-- [ ] Preview não altera a seção.
-- [ ] Payload retornado é idêntico ao persistido e ao hash.
-- [ ] Segunda solicitação ativa na mesma seção retorna 409.
-- [ ] Seção inexistente/de outro artigo retorna 404.
+- [x] Preview não altera a seção.
+- [x] Payload retornado é idêntico ao persistido e ao hash.
+- [x] Segunda solicitação ativa na mesma seção retorna 409.
+- [x] Seção inexistente/de outro artigo retorna 404.
 **Gate:** `npm test -- ai-preview` → exit 0.
 **Rastreia:** R06, R08.
 
@@ -203,11 +203,11 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T04
 **Paralela:** S (paralelo com T13)
 **Feito quando:**
-- [ ] 20 sucessos permitidos; 21ª retorna `AI_DAILY_LIMIT_REACHED`.
-- [ ] Falha não incrementa `used`.
-- [ ] Duas reservas simultâneas: uma passa, outra `AI_IN_PROGRESS`.
-- [ ] Reserva órfã expira e é recuperada.
-- [ ] Virada de dia em America/Fortaleza cria nova linha.
+- [x] 20 sucessos permitidos; 21ª retorna `AI_DAILY_LIMIT_REACHED`.
+- [x] Falha não incrementa `used`.
+- [x] Duas reservas simultâneas: uma passa, outra `AI_IN_PROGRESS`.
+- [x] Reserva órfã expira e é recuperada.
+- [x] Virada de dia em America/Fortaleza cria nova linha.
 **Gate:** `npm test -- quota` → exit 0.
 **Rastreia:** R09.
 
@@ -217,10 +217,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T13, T14, T12
 **Paralela:** N
 **Feito quando:**
-- [ ] Sucesso grava `outputText`, status `PENDING`, `used+1`.
-- [ ] Falha/timeout grava `FAILED`, não incrementa `used` e libera reserva.
-- [ ] Preview expirado retorna 410.
-- [ ] Cota esgotada retorna 429 antes de chamar o adapter.
+- [x] Sucesso grava `outputText`, status `PENDING`, `used+1`.
+- [x] Falha/timeout grava `FAILED`, não incrementa `used` e libera reserva.
+- [x] Preview expirado retorna 410.
+- [x] Cota esgotada retorna 429 antes de chamar o adapter.
 **Gate:** `npm test -- ai-generate` → exit 0.
 **Rastreia:** R06, R08, R09.
 
@@ -230,10 +230,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T15, T07
 **Paralela:** N
 **Feito quando:**
-- [ ] Nenhum aceite/rejeição altera artigo sem ação do usuário.
-- [ ] Aceite cria versão N+1 e reabre artigo concluído.
-- [ ] Edição cria versão com o texto editado.
-- [ ] Rejeição não cria versão nem altera conteúdo.
+- [x] Nenhum aceite/rejeição altera artigo sem ação do usuário.
+- [x] Aceite cria versão N+1 e reabre artigo concluído.
+- [x] Edição cria versão com o texto editado.
+- [x] Rejeição não cria versão nem altera conteúdo.
 **Gate:** `npm test -- suggestions` → exit 0.
 **Rastreia:** R06, R07, R10.
 
@@ -243,10 +243,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T16
 **Paralela:** N
 **Feito quando:**
-- [ ] Lista ordenada por número; leitura retorna snapshot.
-- [ ] Reverter restaura conteúdo e referências e cria nova versão.
-- [ ] Versão antiga permanece intacta.
-- [ ] Artigo fica `DRAFT` após reversão.
+- [x] Lista ordenada por número; leitura retorna snapshot.
+- [x] Reverter restaura conteúdo e referências e cria nova versão.
+- [x] Versão antiga permanece intacta.
+- [x] Artigo fica `DRAFT` após reversão.
 **Gate:** `npm test -- versions` → exit 0.
 **Rastreia:** R10.
 
@@ -256,10 +256,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T13, T15, T16, T09
 **Paralela:** N
 **Feito quando:**
-- [ ] Modal exibe ação, modelo, payload e aviso; foco preso, Esc fecha.
-- [ ] Texto pendente não aparece no corpo da seção até aceite.
-- [ ] Cota/limite e falhas têm mensagens distintas.
-- [ ] Botão de gerar bloqueia durante `GENERATING`.
+- [x] Modal exibe ação, modelo, payload e aviso; foco preso, Esc fecha.
+- [x] Texto pendente não aparece no corpo da seção até aceite.
+- [x] Cota/limite e falhas têm mensagens distintas.
+- [x] Botão de gerar bloqueia durante `GENERATING`.
 **Gate:** `npm run build` → exit 0; smoke manual com mock.
 **Rastreia:** R06, R07, R08, R09, R19.
 
@@ -269,9 +269,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T17, T09
 **Paralela:** S (paralelo com T18)
 **Feito quando:**
-- [ ] Versões listadas com número/data/origem.
-- [ ] Snapshot abre em leitura.
-- [ ] Reverter pede confirmação e reflete nova versão.
+- [x] Versões listadas com número/data/origem.
+- [x] Snapshot abre em leitura.
+- [x] Reverter pede confirmação e reflete nova versão.
 **Gate:** `npm run build` → exit 0; smoke manual.
 **Rastreia:** R10, R19.
 
@@ -283,10 +283,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T08, T10, T16
 **Paralela:** N
 **Feito quando:**
-- [ ] Artigo incompleto retorna 422 com issues.
-- [ ] Artigo completo conclui e grava `completedAt`.
-- [ ] Edição/aceite/reversão reabrem corretamente.
-- [ ] Testes cobrem os dois tipos e os limites exatos.
+- [x] Artigo incompleto retorna 422 com issues.
+- [x] Artigo completo conclui e grava `completedAt`.
+- [x] Edição/aceite/reversão reabrem corretamente.
+- [x] Testes cobrem os dois tipos e os limites exatos.
 **Gate:** `npm test -- completion` → exit 0.
 **Rastreia:** R12.
 
@@ -296,10 +296,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T20, T10
 **Paralela:** N
 **Feito quando:**
-- [ ] Buffer começa com `%PDF-` e `Content-Type` correto.
-- [ ] Texto extraído contém título, headings e referências ordenadas.
-- [ ] Artigo incompleto/terceiro retorna 422/404.
-- [ ] Nome de arquivo é slug seguro.
+- [x] Buffer começa com `%PDF-` e `Content-Type` correto.
+- [x] Texto extraído contém título, headings e referências ordenadas.
+- [x] Artigo incompleto/terceiro retorna 422/404.
+- [x] Nome de arquivo é slug seguro.
 **Gate:** `npm test -- pdf` → exit 0.
 **Rastreia:** R13.
 
@@ -309,9 +309,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T20, T21, T09
 **Paralela:** N
 **Feito quando:**
-- [ ] Checklist mostra status por seção e total.
-- [ ] Concluir exibe pendências quando bloqueado.
-- [ ] Exportar baixa PDF e mostra erro claro se falhar.
+- [x] Checklist mostra status por seção e total.
+- [x] Concluir exibe pendências quando bloqueado.
+- [x] Exportar baixa PDF e mostra erro claro se falhar.
 **Gate:** `npm run build` → exit 0; smoke manual completo.
 **Rastreia:** R12, R13, R15, R19.
 
@@ -323,9 +323,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T18, T19, T22
 **Paralela:** N
 **Feito quando:**
-- [ ] E2E passa em run limpo.
-- [ ] Usuário de teste é único por execução; sem dados fixos.
-- [ ] Download do PDF é validado (`%PDF-`/content-type).
+- [x] E2E passa em run limpo.
+- [x] Usuário de teste é único por execução; sem dados fixos.
+- [x] Download do PDF é validado (`%PDF-`/content-type).
 **Gate:** `npm run test:e2e` → exit 0.
 **Rastreia:** R18, todos os fluxos.
 
@@ -335,9 +335,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T21
 **Paralela:** S (paralelo com T23)
 **Feito quando:**
-- [ ] `docker compose down -v && docker compose up -d db && npm run db:migrate && npm run db:seed && npm run dev` funciona do zero.
-- [ ] README tem print/GIF ou placeholder explícito.
-- [ ] Limitações do MVP documentadas (sem recuperação de senha, ABNT simplificada, sem deploy).
+- [x] `docker compose down -v && docker compose up -d db && npm run db:migrate && npm run db:seed && npm run dev` funciona do zero.
+- [x] README tem print/GIF ou placeholder explícito.
+- [x] Limitações do MVP documentadas (sem recuperação de senha, ABNT simplificada, sem deploy).
 **Gate:** execução limpa em ambiente novo + checklist do README.
 **Rastreia:** R16, R17.
 
@@ -347,9 +347,9 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T23
 **Paralela:** N
 **Feito quando:**
-- [ ] Push na `main` dispara CI.
-- [ ] Todos os jobs passam sem Ollama real.
-- [ ] Cache de npm configurado.
+- [x] Push na `main` dispara CI.
+- [x] Todos os jobs passam sem Ollama real.
+- [x] Cache de npm configurado.
 **Gate:** CI verde no GitHub.
 **Rastreia:** R18, R20.
 
@@ -359,10 +359,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T22, T23
 **Paralela:** N
 **Feito quando:**
-- [ ] `@axe-core/playwright` sem violações críticas nas telas principais.
-- [ ] Navegação por teclado cobre login, editor, modal, versões.
-- [ ] Status não depende só de cor.
-- [ ] Mobile 360px sem overflow horizontal.
+- [x] `@axe-core/playwright` sem violações críticas nas telas principais.
+- [x] Navegação por teclado cobre login, editor, modal, versões.
+- [x] Status não depende só de cor.
+- [x] Mobile 360px sem overflow horizontal.
 **Gate:** `npm run test:a11y` → exit 0 + inspeção manual.
 **Rastreia:** R19.
 
@@ -372,10 +372,10 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Depende de:** T24, T25, T26
 **Paralela:** N
 **Feito quando:**
-- [ ] `npm run lint && npm run typecheck && npm test && npm run test:e2e && npm run build` passam.
-- [ ] Nenhum segredo/dado fixo no repositório.
-- [ ] `README` reproduz o fluxo e tem print/GIF.
-- [ ] Tag `v0.1.0` criada e push.
+- [x] `npm run lint && npm run typecheck && npm test && npm run test:e2e && npm run build` passam.
+- [x] Nenhum segredo/dado fixo no repositório.
+- [x] `README` reproduz o fluxo e tem print/GIF.
+- [x] Tag `v0.1.0` criada e push.
 **Gate:** suíte completa + checklist de release.
 **Rastreia:** R17, R18, R19, R20.
 

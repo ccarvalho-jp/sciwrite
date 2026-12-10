@@ -31,6 +31,10 @@ Atualizado em: 2026-12-10
 | 2026-12-10 | `POST /api/articles` devolve o `ArticleDetail` na raiz (`article.id`, `sections`, `completion`) | Mantém o mesmo shape do GET e evita `article.article` | Resposta tem mais campos que o mínimo `{ article }` | M3 |
 | 2026-12-10 | Referência: URL só http(s), ano 1000–2100, título ≤300; cliente espelha os ranges | Alinha ao design e evita `javascript:` em link futuro | Mensagens de validação precisam ser mantidas em dois lugares | M5 |
 | 2026-12-10 | Testes de rota cobrem shape/CSRF/erros além dos testes de serviço | O bug `article.article` escapou dos testes de serviço e foi pego na revisão | Mais uma camada de teste para manter | M5 |
+| 2026-12-10 | Payload Ollama inclui `think: false` para o `qwen3.5:4b` | Sem isso o modelo entra em modo thinking e estoura o timeout na CPU | Depende da compatibilidade do modelo com `think`; smoke real documentado | v2 |
+| 2026-12-10 | Índice único parcial de sugestão ativa via migration raw | O Prisma não modela índice parcial; garante 1 ativa por seção no banco | Precisa de SQL manual e cuidado em futuras migrations | v2 |
+| 2026-12-10 | CSRF compara `Origin`/`Referer` com o header `Host` | `request.url` divergia de `127.0.0.1` no `next start`; Host é correto atrás de proxy | Requer confiança no `Host`/`x-forwarded-proto` do proxy em produção | v2 |
+| 2026-12-10 | E2E Playwright roda contra build (`next start`), não `next dev` | O dev server não hidratou os client components no Playwright; o script builda antes | E2E mais lento (~build), porém fiel e estável | M5 |
 
 ## Bloqueios ativos
 
@@ -48,6 +52,9 @@ Atualizado em: 2026-12-10
 - 2026-12-10 — `pkill -f <literal>` pode casar com o próprio shell que o executa; usar o truque do colchete (`[n]ext-server`) em scripts de limpeza.
 - 2026-12-10 — Revisão de código pegou `POST /api/articles` aninhando `article.article` e quebrando o fluxo criar→editar; testes de serviço não cobrem shape HTTP. Manter testes de rota para mutações e erros.
 - 2026-12-10 — Validação de UI e servidor precisa usar os mesmos ranges (ano 1000–2100, título 300, URL http(s) ≤2000) e enviar string vazia para limpar campos opcionais.
+- 2026-12-10 — No Playwright, regex de URL `/app/articles/[a-z0-9]+$` casava `/app/articles/new`; usar negative lookahead para esperar o ID real.
+- 2026-12-10 — `next dev` não hidratou no Chromium do Playwright; E2E contra `next start` resolveu e ainda valida o build.
+- 2026-12-10 — axe pegou contraste `stone-500` sobre `stone-100` (4.38:1) e `<pre>` scrollável sem foco; corrigido com `stone-600` e `tabIndex={0}`.
 
 ## Deferred ideas
 
@@ -70,8 +77,11 @@ Atualizado em: 2026-12-10
 ## Sessão atual
 
 **Última atividade:** 2026-12-10
-**Feature em progresso:** MVP — M2 (artigos/editor/referências) concluído; aguardando Gate M2 do Maestro.
-**Próxima ação:** Não iniciar M3 sem aprovação. Após aprovação, começar por T12 (adapter de IA/prompts) e T13 (preview).
-**Evidências do M1:** T02 `031045e`, T03 `2b87f04`, T04 `39fcef4`, T05 `43b62d1`, hardening `3675c9b`; 19 testes verdes; smoke register→login→logout.
-**Evidências do M2:** T06 `d362f51`, T07 `e225405`, T08 `04d041b`, T10 `fd37089`, T09 `b87e4a1`, fix de revisão `2993712`, T11 `fc508e6`; 63 testes verdes em 11 arquivos; smoke HTTP criar→editar→3 referências ABNT com páginas SSR `/app`, `/app/articles/new` e `/app/articles/:id` em 200.
+**Feature em progresso:** MVP concluído (M1–M5) e tagueado `v0.1.0`.
+**Próxima ação:** Nenhuma dentro do MVP. Trabalhos futuros ficam no backlog v2 (deploy, recuperação de senha, `.docx`, IA em nuvem).
+**Evidências do M1:** T02 `031045e`, T03 `2b87f04`, T04 `39fcef4`, T05 `43b62d1`, hardening `3675c9b`; 19 testes; smoke register→login→logout.
+**Evidências do M2:** T06 `d362f51`, T07 `e225405`, T08 `04d041b`, T10 `fd37089`, T09 `b87e4a1`, fix `2993712`, T11 `fc508e6`; 63 testes; smoke HTTP criar→editar→referências.
+**Evidências do M3:** T12 `6ccde06`, T14 `bcc5e56`, T13 `5da14b5`, T15 `7d99d0c`, T16 `c46e7c7`, T17 `40a1946`, T18 `75d29af`, T19 `f1055cf`; smoke real do Ollama `qwen3.5:4b` em ~15s com `think:false`.
+**Evidências do M4:** T20 `8163952`, T21 `184b2f6`, T22 `31966b8`; PDF `%PDF-` com texto extraído contendo título, seções e ABNT.
+**Evidências do M5:** T23 `8a4daa3`, CSRF por Host `3e6f73d`, T25 `5c53f61`, T26 `48e18a9`, T24 `a6d7170`; E2E principal + 2 de a11y verdes; 108 testes Vitest em 20 arquivos; CI com jobs de qualidade e E2E.
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`, `features/mvp/tasks.md`.
