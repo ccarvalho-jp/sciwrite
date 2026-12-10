@@ -9,6 +9,7 @@ import {
   type Section,
 } from '@prisma/client';
 
+import { SECTION_KINDS, type SectionKind } from '@/lib/domain/sections';
 import { formatReferences } from '@/lib/format/abnt';
 import { countWords } from '@/lib/format/word-count';
 import type { CreateArticleInput } from '@/lib/validation/articles';
@@ -17,17 +18,7 @@ import { AppError } from '@/server/errors';
 
 import { computeCompletion, type CompletionResult } from './completion';
 
-export const SECTION_KINDS = [
-  'TITLE',
-  'ABSTRACT',
-  'INTRODUCTION',
-  'METHODOLOGY',
-  'RESULTS',
-  'CONCLUSION',
-  'REFERENCES',
-] as const;
-
-export type SectionKind = (typeof SECTION_KINDS)[number];
+export { SECTION_KINDS, type SectionKind };
 
 export type ArticleListItem = {
   id: string;
