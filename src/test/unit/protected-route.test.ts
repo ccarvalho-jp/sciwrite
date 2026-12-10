@@ -28,6 +28,13 @@ describe('validação de autenticação', () => {
     );
   });
 
+  it('rejeita senha acima de 72 bytes mesmo com menos de 72 caracteres', () => {
+    const password = 'á'.repeat(40);
+    expect(password.length).toBeLessThan(72);
+    expect(new TextEncoder().encode(password).length).toBeGreaterThan(72);
+    expect(registerSchema.safeParse({ name: 'Ana', email: 'a@b.com', password }).success).toBe(false);
+  });
+
   it('login aceita qualquer senha não vazia e não valida regra de força', () => {
     const parsed = loginSchema.parse({ email: ' A@B.com ', password: 'x' });
     expect(parsed).toEqual({ email: 'a@b.com', password: 'x' });

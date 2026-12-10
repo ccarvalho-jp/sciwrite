@@ -8,10 +8,19 @@ import { prisma } from '@/server/db';
 
 function resolveBcryptCost(): number {
   const parsed = Number.parseInt(process.env.BCRYPT_COST ?? '', 10);
-  return Number.isInteger(parsed) && parsed >= 4 && parsed <= 15 ? parsed : 12;
+  const isTest = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true';
+  const minimum = isTest ? 4 : 10;
+  return Number.isInteger(parsed) && parsed >= minimum && parsed <= 15 ? parsed : 12;
 }
 
 const BCRYPT_COST = resolveBcryptCost();
+
+let dummyHashPromise: Promise<string> | undefined;
+
+function getDummyHash(): Promise<string> {
+  dummyHashPromise ??= hash('dummy-password-for-timing', BCRYPT_COST);
+  return dummyHashPromise;
+}
 
 export type PublicUser = {
   id: string;
@@ -54,12 +63,11 @@ export async function verifyCredentials(
     select: { id: true, name: true, email: true, passwordHash: true },
   });
 
-  if (!user) {
-    return null;
-  }
+  // Executa o compare mesmo sem usuário para não vazar existência de conta pelo tempo.
+  const passwordHash = user?.passwordHash ?? (await getDummyHash());
+  const valid = await compare(password, passwordHash);
 
-  const valid = await compare(password, user.passwordHash);
-  if (!valid) {
+  if (!user || !valid) {
     return null;
   }
 
