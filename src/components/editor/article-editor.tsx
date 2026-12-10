@@ -3,18 +3,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { countWords } from '@/lib/format/word-count';
 import { SECTION_LABELS, type SectionKind } from '@/lib/domain/sections';
-import { CompletionPanel } from './completion-panel';
 import { SectionNav } from './section-nav';
 import { ReferencesPanel, type ArticleReference } from '@/components/references/references-panel';
 import { AiActionBar, type AiAction } from '@/components/ai/ai-action-bar';
 import { AiPreviewModal } from '@/components/ai/ai-preview-modal';
 import { AiSuggestionPanel, type ActiveSuggestion } from '@/components/ai/ai-suggestion-panel';
 import { QuotaBadge, type Quota } from '@/components/ai/quota-badge';
+import { CompletionChecklist } from './completion-checklist';
+import { CompleteButton } from './complete-button';
+import { ExportPdfButton } from './export-pdf-button';
 
 type Completion = { complete: boolean; issues: { code: string; section?: string; current: number; required: number }[]; totals: { words: number; references: number } };
 type Section = { id: string; kind: SectionKind; content: string };
 
-export function ArticleEditor({ articleId, sections: initialSections, activeSuggestions, references, completion: initialCompletion }: { articleId: string; sections: Section[]; activeSuggestions: ActiveSuggestion[]; references: ArticleReference[]; completion: Completion }) {
+export function ArticleEditor({ articleId, articleTitle, articleType, initialArticleStatus, sections: initialSections, activeSuggestions, references, completion: initialCompletion }: { articleId: string; articleTitle: string; articleType: 'COMPLETE' | 'EXPANDED'; initialArticleStatus: string; sections: Section[]; activeSuggestions: ActiveSuggestion[]; references: ArticleReference[]; completion: Completion }) {
   const [sections, setSections] = useState(initialSections);
   const [completion, setCompletion] = useState(initialCompletion);
   const [active, setActive] = useState<SectionKind>('TITLE');
@@ -26,6 +28,9 @@ export function ArticleEditor({ articleId, sections: initialSections, activeSugg
   const [preview, setPreview] = useState<{ suggestionId: string; action: AiAction; sectionKind: string; model: string; payload: string; truncated: boolean } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState('');
+  const [articleStatus, setArticleStatus] = useState(initialArticleStatus);
+  const [completionError, setCompletionError] = useState('');
+  const [completing, setCompleting] = useState(false);
   const currentSection = sections.find((section) => section.kind === active);
   const current = currentSection?.content ?? '';
   const referencesTab = active === 'REFERENCES';
@@ -89,6 +94,7 @@ export function ArticleEditor({ articleId, sections: initialSections, activeSugg
         const acceptedText = editedText ?? suggestion.outputText ?? '';
         setSections((currentSections) => currentSections.map((section) => section.id === suggestion.sectionId ? { ...section, content: acceptedText } : section));
         if (data.version?.completion) setCompletion(data.version.completion); else await refreshCompletion();
+        setArticleStatus('DRAFT');
         setStatus('Sugestão aceita');
       }
       setSuggestions((items) => items.filter((item) => item.id !== suggestion.id));
@@ -102,7 +108,7 @@ export function ArticleEditor({ articleId, sections: initialSections, activeSugg
       const response = await fetch(`/api/articles/${articleId}/sections/${active}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: current }) });
       const result = await response.json();
       if (!response.ok) { setStatus(result?.error?.message ?? 'Não foi possível salvar. Tente novamente.'); return; }
-      setCompletion(result.completion); setStatus('Salvo');
+      setCompletion(result.completion); setArticleStatus('DRAFT'); setStatus('Salvo');
     } catch { setStatus('Não foi possível salvar. Verifique sua conexão e tente novamente.'); }
     finally { setSaving(false); }
   }
@@ -115,11 +121,30 @@ export function ArticleEditor({ articleId, sections: initialSections, activeSugg
     setCompletion(await response.json());
   }
 
+  async function completeArticle() {
+    setCompleting(true); setCompletionError('');
+    try {
+      const response = await fetch(`/api/articles/${articleId}/complete`, { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 422 && data?.error?.code === 'ARTICLE_INCOMPLETE') {
+          const issues = data.error.details?.issues as Completion['issues'] | undefined;
+          const totals = data.error.details?.totals as Completion['totals'] | undefined;
+          if (issues && totals) setCompletion({ complete: false, issues, totals });
+          setCompletionError('O artigo ainda tem itens pendentes. Consulte o checklist e tente novamente.');
+        } else setCompletionError(data?.error?.message ?? 'Não foi possível concluir o artigo. Tente novamente.');
+        return;
+      }
+      setArticleStatus(data.article.status); setCompletion(data.completion); setCompletionError('');
+    } catch { setCompletionError('Não foi possível concluir o artigo. Verifique sua conexão e tente novamente.'); }
+    finally { setCompleting(false); }
+  }
+
   return <>
     <SectionNav active={active} onSelect={(kind) => { setActive(kind); setStatus(''); }} />
     <div className="grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <section aria-labelledby="section-heading"><h2 id="section-heading" className="text-xl font-medium">{SECTION_LABELS[active]}</h2>{referencesTab ? <div className="mt-5"><ReferencesPanel articleId={articleId} references={references} onChanged={refreshCompletion} /></div> : <><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><QuotaBadge quota={quota} /></div><AiActionBar section={active} action={action} onActionChange={setAction} onOpen={openPreview} disabled={aiBusy || !!visibleSuggestion || (action === 'GENERATE_ABSTRACT' && !destinationSection)} />{aiError && <p role="alert" aria-live="assertive" className="mt-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">{aiError}</p>}{visibleSuggestion && <AiSuggestionPanel suggestion={visibleSuggestion} busy={aiBusy} onAccept={(text) => resolveSuggestion(visibleSuggestion, text)} onReject={() => resolveSuggestion(visibleSuggestion, undefined, true)} />}<label htmlFor="section-content" className="mt-5 block text-sm text-stone-600">Escreva o conteúdo desta seção</label><textarea id="section-content" value={current} onChange={(event) => updateContent(event.target.value)} rows={16} className="mt-2 block w-full resize-y rounded-md border border-stone-400 bg-white p-3 leading-7 text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800" /><p className="mt-2 text-right text-sm tabular-nums text-stone-600" aria-live="polite">{countWords(current).toLocaleString('pt-BR')} palavras</p><div className="mt-4 flex flex-wrap items-center gap-4"><button type="button" onClick={save} disabled={saving} className="inline-flex min-h-11 items-center rounded-md bg-teal-800 px-5 font-medium text-white hover:bg-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-wait disabled:opacity-70">{saving ? 'Salvando…' : 'Salvar'}</button><p role="status" aria-live="polite" aria-atomic="true" className={status.startsWith('Não foi') ? 'text-sm text-red-800' : 'text-sm text-stone-600'}>{status}</p></div></>}</section>
-      <CompletionPanel completion={completion} />
+      <div className="space-y-5"><CompletionChecklist completion={completion} articleType={articleType} sectionCounts={Object.fromEntries(sections.map((section) => [section.kind, countWords(section.content)]))} /><div className="flex flex-col gap-3 border-t border-stone-300 pt-4"><p className="text-sm font-medium text-stone-800">Status: {articleStatus === 'COMPLETED' ? 'Concluído' : 'Rascunho'}</p><div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"><CompleteButton disabled={articleStatus === 'COMPLETED'} busy={completing} onClick={completeArticle} /><ExportPdfButton articleId={articleId} articleTitle={articleTitle} enabled={articleStatus === 'COMPLETED' && completion.complete} /></div>{completionError && <p role="alert" aria-live="assertive" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">{completionError}</p>}</div></div>
     </div>
     {preview && <AiPreviewModal preview={preview} section={sectionLabel} quota={quota} busy={aiBusy} onCancel={closePreview} onConfirm={generate} />}
   </>;
