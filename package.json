@@ -17,7 +17,9 @@
     "db:seed": "prisma db seed",
     "db:test:reset": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate reset --force --skip-seed",
     "prisma:generate": "prisma generate",
-    "ai:smoke": "tsx scripts/ai-smoke.ts"
+    "ai:smoke": "tsx scripts/ai-smoke.ts",
+    "test:e2e": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate deploy && npm run build && playwright test",
+    "test:a11y": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate deploy && npm run build && playwright test --grep @a11y"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -31,6 +33,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.19.5",
     "@types/pdf-parse": "^1.1.5",
