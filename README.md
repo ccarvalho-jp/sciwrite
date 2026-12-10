@@ -2,21 +2,24 @@
 
 Assistente de escrita científica com IA para estudantes que precisam produzir o primeiro artigo ou resumo expandido e não sabem por onde começar.
 
-> **Status:** fundação (M1) e artigos/editor/referências (M2) implementados — Next.js, PostgreSQL/Prisma, autenticação, CRUD de artigos com 7 seções, contagem no servidor, painel de conclusão e referências ABNT. Próximos milestones em `.specs/project/ROADMAP.md`.
+> **Status:** MVP completo (v0.1.0) — autenticação, artigos com 7 seções, editor com contagem no servidor, referências ABNT, sugestões de IA com preview transparente, versões reversíveis e exportação em PDF.
+
+![Editor do SciWrite com checklist de conclusão e painel de sugestão de IA](docs/screenshot.png)
 
 ## Problema
 
-Estudantes frequentemente travam antes de escrever a primeira pesquisa: não sabem quais seções um artigo científico exige, quanto conteúdo é necessário em cada uma, como pedir ajuda à IA sem perder autoria e como organizar referências. O SciWrite guia a escrita por uma estrutura científica fixa, oferece sugestões de IA que só entram no texto com confirmação explícita e mantém histórico de versões.
+Estudantes travam antes de escrever a primeira pesquisa: não sabem quais seções um artigo exige, quanto conteúdo é necessário, como pedir ajuda à IA sem perder autoria e como organizar referências. O SciWrite guia a escrita por uma estrutura científica fixa, mostra exatamente o que será enviado à IA, só aplica sugestões com confirmação explícita e mantém histórico de versões.
 
 ## Stack
 
-- **Front-end:** Next.js (App Router) + TypeScript + Tailwind CSS
-- **Autenticação:** Auth.js (credentials, e-mail + senha)
-- **Banco:** PostgreSQL 16 via Docker Compose + Prisma
-- **IA:** Ollama local (modelo padrão `qwen3.5:4b`, endpoint configurável), chamada somente server-side
-- **Exportação:** PDF server-side
+- **Front-end:** Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4
+- **Autenticação:** Auth.js v5 (Credentials, e-mail + senha, bcrypt)
+- **Banco:** PostgreSQL 16 via Docker Compose + Prisma 6
+- **IA:** Ollama local (`qwen3.5:4b`), chamada somente server-side, com mock determinístico para testes
+- **PDF:** `pdfkit` com fonte Tinos embutida
+- **Testes:** Vitest (unidade + integração no Postgres real) e Playwright (E2E + axe)
 
-## Como rodar
+## Como rodar do zero
 
 Pré-requisitos: Node.js 22+, npm e Docker com Compose.
 
@@ -34,7 +37,8 @@ npm run db:up
 # 4. Aplicar migrations
 npm run db:migrate
 
-# 5. Popular dados de demonstração (opcional; exige SEED_DEMO_* no .env)
+# 5. (Opcional) Criar usuário/artigo de demonstração
+#    defina SEED_DEMO_NAME, SEED_DEMO_EMAIL e SEED_DEMO_PASSWORD no .env
 npm run db:seed
 
 # 6. Iniciar o app
@@ -43,66 +47,75 @@ npm run dev
 
 App em `http://localhost:3000`. Healthcheck do banco: `docker compose ps db` deve mostrar `healthy`.
 
-### Scripts
+Para recomeçar o banco do zero: `docker compose down -v && npm run db:up && npm run db:migrate`.
+
+### Variáveis de ambiente
+
+| Variável | Para que serve |
+|---|---|
+| `POSTGRES_*` | Banco local do Compose (usuário, senha, database, porta) |
+| `DATABASE_URL` | Conexão do app/migrations no banco de desenvolvimento |
+| `TEST_DATABASE_URL` | Conexão usada pelos testes de integração e E2E (`sciwrite_test`) |
+| `AUTH_SECRET` | Segredo do Auth.js (obrigatório; gere com `openssl rand -base64 32`) |
+| `AUTH_URL` | URL local do Auth.js |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | Endpoint e modelo do Ollama (`qwen3.5:4b`) |
+| `OLLAMA_TIMEOUT_MS` | Timeout da geração (padrão 60s) |
+| `AI_MOCK` | `true` usa o mock determinístico (testes/CI); `false` usa o Ollama |
+| `AI_DAILY_LIMIT` | Limite diário de sugestões (20) |
+| `SEED_DEMO_*` | Dados explícitos do seeder de demonstração (sem valores padrão) |
+
+### IA local (importante)
+
+A IA só roda em **Ollama local**. Não há fallback de nuvem e **o Ollama não é alcançável em deploy cloud** — em plataformas gerenciadas o recurso de IA ficaria indisponível; levar a IA para a nuvem é trabalho de v2 com opt-in explícito. Para testar sem IA real, use `AI_MOCK=true`. Com o Ollama ligado, valide com `npm run ai:smoke`.
+
+## Scripts
 
 | Script | O que faz |
 |---|---|
-| `npm run dev` | Sobe o Next.js em modo desenvolvimento |
-| `npm run build` | Gera o build de produção |
-| `npm run lint` | Roda o ESLint |
-| `npm run typecheck` | Roda o TypeScript sem emitir arquivos |
-| `npm test` | Roda Vitest (unidade + integração) |
-| `npm run db:up` / `db:down` | Sobe/derruba o PostgreSQL do Compose |
-| `npm run db:migrate` | Aplica migrations no banco de desenvolvimento |
-| `npm run db:migrate:test` | Aplica migrations em `sciwrite_test` |
-| `npm run db:seed` | Cria o usuário/artigo demo somente se `SEED_DEMO_*` estiver definido |
-| `npm run db:test:reset` | Recria o banco de teste do zero |
+| `npm run dev` / `build` / `start` | Ciclo do Next.js |
+| `npm run lint` / `typecheck` | ESLint e TypeScript |
+| `npm test` | Vitest: unidade + integração no Postgres real |
+| `npm run test:e2e` | Playwright: fluxo principal com IA mock (builda antes) |
+| `npm run test:a11y` | Playwright + axe: acessibilidade e 360px |
+| `npm run ai:smoke` | Smoke opcional contra o Ollama real |
+| `npm run db:up` / `db:down` | Sobe/derruba o PostgreSQL |
+| `npm run db:migrate` / `db:migrate:test` | Migrations no banco de dev / de teste |
+| `npm run db:seed` | Seeder demo idempotente, só com `SEED_DEMO_*` |
+| `npm run db:test:reset` | Recria o banco de teste |
 
-Os testes de integração usam `TEST_DATABASE_URL` (`sciwrite_test`). O banco de teste é criado pelo script em `docker/init/` na primeira subida do volume, e o Vitest aponta `DATABASE_URL` para ele durante a suíte (o custo do bcrypt também cai só nos testes).
+Os testes de integração e o E2E usam `TEST_DATABASE_URL` (`sciwrite_test`). O Vitest aponta `DATABASE_URL` para ele durante a suíte.
 
-### Autenticação
+## Testes e CI
 
-- `/register` cria a conta (nome, e-mail e senha de 8–72 caracteres). O e-mail é normalizado e duplicatas retornam 409.
-- `/login` autentica com Credentials; erro de credencial é sempre genérico.
-- `/app` é protegido: sem sessão, redireciona para `/login`; as APIs respondem 401.
-- O login usa sessão JWT de 30 dias. `AUTH_SECRET` é obrigatório (gere com `openssl rand -base64 32`).
-
-### Artigos, editor e referências
-
-- `/app` lista os artigos do usuário com tipo, status, palavras e data de atualização; há estado vazio e CTA de criação.
-- `/app/articles/new` cria um artigo `COMPLETE` ou `EXPANDED`, gera as 7 seções fixas e a versão 1 do snapshot.
-- `/app/articles/[id]` edita cada seção, mostra contador de palavras e o painel de conclusão; salvar em artigo concluído reabre como rascunho.
-- A aba **Referências** cria, edita e exclui livro/artigo/site, com validação por campo e lista ABNT ordenada.
-- APIs: `/api/articles`, `/api/articles/:id`, `/sections/:kind`, `/completion` e `/references`; toda operação é escopada por usuário (404 para terceiros) e mutações validam a origem.
-
-### Testes
-
-```bash
-npm run db:up          # uma vez
-npm run db:migrate:test  # aplica as migrations em sciwrite_test
-npm test               # unidade + integração em Postgres real
-```
-
-Cobertura atual: constraints do design, auth, contagem/limites/ABNT/conclusão, CRUD de artigos e referências, isolamento por usuário, reabertura de artigo concluído, rotas (401/403/404/422) e smoke HTTP do fluxo criar→editar→referenciar.
+- **Unidade/integração (Vitest):** contagem de palavras, limites, ABNT, conclusão, cota concorrente, preview/geração, versões, PDF e contratos HTTP (401/403/404/409/410/422/429/502/504).
+- **E2E (Playwright):** registra um usuário único por execução, cria artigo, preenche as 7 seções, adiciona referência, roda preview/geração/aceite com IA mock, conclui, baixa e valida o PDF (`%PDF-`) e reverte uma versão.
+- **Acessibilidade:** `@axe-core/playwright` sem violações críticas/sérias nas telas principais, foco preso no modal, fechamento por Esc e viewport 360px sem overflow.
+- **CI (GitHub Actions):** job de qualidade com Postgres 16 (lint, typecheck, testes, build) e job de E2E com Chromium, sem Ollama real.
 
 ## Regras de negócio (resumo)
 
 - Artigo pertence a um único usuário; sem colaboração no MVP.
 - Estrutura fixa de 7 seções: título, resumo, introdução, metodologia, resultados, conclusão e referências.
-- Artigo completo: resumo 150–250 palavras, demais seções ≥100, total ≥800.
-- Resumo expandido: resumo 100–150 palavras, demais seções ≥50, total ≥400.
-- IA sugere, não decide: toda sugestão é aceita, editada ou rejeitada pelo usuário.
-- Cada aceite gera uma versão integral do artigo; reverter também gera nova versão.
-- Antes de enviar texto à IA, o app mostra exatamente o payload; o texto não é usado para treinar modelos.
+- Artigo completo: resumo 150–250 palavras, demais seções ≥100, total ≥800. Resumo expandido: 100–150, ≥50, total ≥400.
+- IA sugere, não decide: preview com o payload literal, depois aceitar/editar/rejeitar. O texto pendente nunca entra na seção sozinho.
+- Cada aceite gera uma versão integral do artigo; reverter também gera nova versão e reabre como rascunho.
 - 20 sugestões de IA por usuário/dia (America/Fortaleza), contando apenas gerações bem-sucedidas.
-- Referências em ABNT (livro, artigo e site), ordenadas alfabeticamente.
-- Artigo só é concluído quando todas as seções obrigatórias atingem os limites do tipo.
-- Exportação em PDF apenas para artigo concluído; `.docx` fica para a v2.
+- Referências em ABNT (livro, artigo e site), ordenadas por sobrenome.
+- Exportação em PDF apenas para artigo concluído.
+
+## Limitações do MVP
+
+- Sem verificação de e-mail ou recuperação de senha.
+- Um autor por referência e ABNT simplificada (sem cidade, periódico, volume ou páginas).
+- Sem `.docx`, colaboração, rich text, imagens, tabelas ou equações.
+- Sem deploy em nuvem e sem fallback de IA para nuvem.
+- Rate limiting de login/registro fica como hardening futuro.
 
 ## Documentação
 
 - `.specs/project/` — visão, roadmap e estado do projeto
 - `.specs/features/mvp/` — spec, design e tasks do MVP
+- `src/server/pdf/fonts/` — fonte Tinos e licença
 
 ## Licença
 
