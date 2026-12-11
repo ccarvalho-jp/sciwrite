@@ -3,6 +3,8 @@
 Assistente de escrita científica com IA para estudantes que precisam produzir o primeiro artigo ou resumo expandido e não sabem por onde começar.
 
 > **Status:** MVP completo (v0.1.0) — autenticação, artigos com 7 seções, editor com contagem no servidor, referências ABNT, sugestões de IA com preview transparente, versões reversíveis e exportação em PDF.
+>
+> **Demo:** https://sciwrite-eight.vercel.app · login `demo@sciwrite.local` / `demo12345` (IA em modo **mock** na nuvem — ver Limitações).
 
 ![Editor do SciWrite com checklist de conclusão e painel de sugestão de IA](docs/screenshot.png)
 
@@ -108,7 +110,7 @@ Os testes de integração e o E2E usam `TEST_DATABASE_URL` (`sciwrite_test`). O 
 - Sem verificação de e-mail ou recuperação de senha.
 - Um autor por referência e ABNT simplificada (sem cidade, periódico, volume ou páginas).
 - Sem `.docx`, colaboração, rich text, imagens, tabelas ou equações.
-- Sem deploy em nuvem e sem fallback de IA para nuvem.
+- **Deploy em nuvem** ativo (https://sciwrite-eight.vercel.app), mas a **IA usa mock** lá: o Ollama local não é alcançável em cloud. IA real exige Ollama local/self-hosted.
 - Rate limiting de login/registro fica como hardening futuro.
 
 ## Documentação
